@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CivicFlow – Demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="bar wrap">
+    <h1>CivicFlow</h1>
+    <nav>
+      <button data-tab="cases">Fälle</button>
+      <button data-tab="designer">Designer</button>
+      <button data-tab="dashboard">Dashboard</button>
+      <button data-tab="settings">Einstellungen</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section id="cases" class="tab active">
+      <div class="panel">
+        <h2>Neuer Fall</h2>
+        <form id="caseForm">
+          <div class="row">
+            <input name="title" placeholder="Titel" required>
+            <select name="prio">
+              <option value="low">tief</option>
+              <option value="med">mittel</option>
+              <option value="high">hoch</option>
+            </select>
+            <input name="customer" placeholder="Kunde oder Bereich" required>
+            <button type="submit">Erstellen</button>
+          </div>
+          <textarea name="desc" placeholder="Kurzbeschreibung"></textarea>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Offene Fälle</h3>
+        <table id="caseTable" class="table"></table>
+      </div>
+    </section>
+
+    <section id="designer" class="tab">
+      <div class="panel">
+        <h2>Flow Designer</h2>
+        <p class="hint">Regel als JSON definieren. Beispiel siehe rechts.</p>
+        <div class="grid">
+          <textarea id="flowJson" class="code" spellcheck="false"></textarea>
+          <pre id="sample" class="code">
+{
+  "name": "HighPrioSLA",
+  "trigger": {"on": "case_created"},
+  "if": [{"field":"prio","op":"eq","value":"high"}],
+  "actions": [
+    {"type":"set_due_in_days","value":1},
+    {"type":"notify","channel":"toast","message":"SLA heute plus ein Tag"},
+    {"type":"set_status","value":"in_bearbeitung"}
+  ]
+}
+          </pre>
+        </div>
+        <div class="row">
+          <button id="saveFlow">Regel speichern</button>
+          <button id="testFlow">Regel testen</button>
+        </div>
+        <ul id="flowList" class="list"></ul>
+      </div>
+    </section>
+
+    <section id="dashboard" class="tab">
+      <div class="panel">
+        <h2>Dashboard</h2>
+        <div class="stats">
+          <div class="stat">Fälle gesamt: <strong id="kpiTotal">0</strong></div>
+          <div class="stat">SLA verletzt: <strong id="kpiSLA">0</strong></div>
+          <div class="stat">Erstlösung in Prozent: <strong id="kpiFCR">0%</strong></div>
+        </div>
+        <canvas id="chartCases" height="120"></canvas>
+      </div>
+    </section>
+
+    <section id="settings" class="tab">
+      <div class="panel">
+        <h2>Einstellungen</h2>
+        <div class="row">
+          <button id="exportBtn">Daten exportieren</button>
+          <input type="file" id="importFile" accept="application/json">
+          <button id="resetBtn">Alles zurücksetzen</button>
+          <label><input type="checkbox" id="a11y"> Barrierefreiheit stark</label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <small>Demo lokal. Keine echten Daten. Installierbar und offline nutzbar.</small>
+  </footer>
+
+  <script src="app.js"></script>
+  <script> if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js'); </script>
+</body>
+</html>
